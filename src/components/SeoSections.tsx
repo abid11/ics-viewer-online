@@ -244,30 +244,6 @@ export function SeoSections() {
           </div>
         </div>
       </section>
-
-      {/* Quiet Footer */}
-      <footer className="border-t border-slate-900/[0.06] bg-[#FBFBFD]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-xs text-[#868C98] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>
-            <strong className="font-semibold text-[#0A0C10]">ICS Viewer Online</strong> · Free
-            client-side tool · Zero uploads, no sign-up required.
-          </p>
-          <div className="flex flex-wrap items-center gap-6">
-            <a href="#workspace" className="transition-colors hover:text-[#0A0C10]">
-              Workspace
-            </a>
-            <a href="#how-to-open" className="transition-colors hover:text-[#0A0C10]">
-              How to Open
-            </a>
-            <a href="#ics-vs-csv" className="transition-colors hover:text-[#0A0C10]">
-              ICS vs CSV
-            </a>
-            <a href="#faq" className="transition-colors hover:text-[#0A0C10]">
-              FAQ
-            </a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
