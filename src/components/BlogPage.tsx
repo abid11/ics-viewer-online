@@ -1,10 +1,48 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { BLOG_POSTS, getBlogPostBySlug } from '../data/blogPosts';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 interface BlogPageProps {
   slug?: string;
   onNavigate: (path: string) => void;
+}
+
+const INLINE_LINK_PATTERN = /\[\[([^\]|]+)\|([^\]]+)\]\]/g;
+
+function renderRichText(text: string, onNavigate: (path: string) => void): ReactNode {
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  INLINE_LINK_PATTERN.lastIndex = 0;
+
+  while ((match = INLINE_LINK_PATTERN.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const href = match[1].trim();
+    const label = match[2].trim();
+    parts.push(
+      <a
+        key={`${match.index}-${href}`}
+        href={href}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate(href);
+        }}
+        className="font-medium text-[#0055FF] underline decoration-[#0055FF]/35 underline-offset-4 transition-colors hover:text-[#0044CC] hover:decoration-[#0044CC]"
+      >
+        {label}
+      </a>,
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex === 0) return text;
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return parts;
 }
 
 export function BlogPage({ slug, onNavigate }: BlogPageProps) {
@@ -14,7 +52,7 @@ export function BlogPage({ slug, onNavigate }: BlogPageProps) {
     activePost
       ? {
           title: activePost.metaTitle,
-          description: activePost.excerpt,
+          description: activePost.metaDescription || activePost.excerpt,
           path: `/blog/${activePost.slug}`,
         }
       : {
@@ -48,7 +86,14 @@ export function BlogPage({ slug, onNavigate }: BlogPageProps) {
   }
 
   if (activePost) {
-    const related = BLOG_POSTS.filter((p) => p.slug !== activePost.slug).slice(0, 2);
+    const relatedFromSlugs = (activePost.relatedSlugs || [])
+      .map((s) => getBlogPostBySlug(s))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.slug !== activePost.slug));
+
+    const related =
+      relatedFromSlugs.length > 0
+        ? relatedFromSlugs
+        : BLOG_POSTS.filter((p) => p.slug !== activePost.slug).slice(0, 2);
 
     return (
       <main className="mx-auto max-w-3xl px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-32">
@@ -87,15 +132,50 @@ export function BlogPage({ slug, onNavigate }: BlogPageProps) {
                 </h2>
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="text-[16px] leading-[1.75] text-[#3E4452]">
-                    {paragraph}
+                    {renderRichText(paragraph, onNavigate)}
                   </p>
                 ))}
                 {section.bullets && (
                   <ul className="space-y-2.5 pl-5 list-disc text-[15.5px] leading-[1.7] text-[#3E4452]">
                     {section.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
+                      <li key={bullet}>{renderRichText(bullet, onNavigate)}</li>
                     ))}
                   </ul>
+                )}
+                {section.table && (
+                  <div className="surface-card overflow-hidden rounded-2xl">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-900/[0.06] bg-[#FAFAFC] text-xs font-semibold text-[#868C98]">
+                            {section.table.headers.map((header) => (
+                              <th key={header} className="px-5 py-3.5 whitespace-nowrap">
+                                {header}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-900/[0.05] bg-white">
+                          {section.table.rows.map((row) => (
+                            <tr key={row[0]} className="transition-colors hover:bg-[#FAFAFC]">
+                              {row.map((cell, cellIdx) => (
+                                <td
+                                  key={`${row[0]}-${cellIdx}`}
+                                  className={`px-5 py-3.5 align-top leading-relaxed ${
+                                    cellIdx === 0
+                                      ? 'font-medium text-[#0A0C10]'
+                                      : 'text-[#525866]'
+                                  }`}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 )}
                 {section.code && (
                   <pre className="overflow-x-auto rounded-2xl border border-slate-900/[0.08] bg-[#0D1117] px-5 py-5 font-mono text-[12.5px] leading-7 text-slate-200">
