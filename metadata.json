@@ -1,0 +1,6 @@
+{
+  "name": "ICS Viewer Online",
+  "description": "Free client-side ICS viewer, validator, and CSV converter. Open, inspect, validate, search, and export .ics calendar files privately in your browser.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
