@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ics-viewer-online-eta.vercel.app/sitemap.xml
